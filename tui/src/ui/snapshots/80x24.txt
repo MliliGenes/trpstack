@@ -1,0 +1,11 @@
+TrpStack  ·  Project: new-project  ✓ saved
+Spec: stack.yaml
+Project │ Apps │ Databases │ Dependencies │ Preview │ Generate │ Doctor
+Project name and default runtime
+┌ Sections · compact view ─────────────────────────────────────────────────┐
+│• Project identity                                                        │
+│• Default runtime                                                         │
+│• Spec file                                                               │
+└──────────────────────────────────────────────────────────────────────────┘
+● Ready · bridge not connected
+? Help   ←/→ Screens   Tab Pane  Ctrl+S Save  p Preview  g Generate  q Quit

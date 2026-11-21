@@ -1,0 +1,20 @@
+name: stores
+services:
+  mongo:
+    image: mongo:8
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${TRPSTACK_MONGO_ROOT_USER:?Set TRPSTACK_MONGO_ROOT_USER in .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${TRPSTACK_MONGO_ROOT_PASSWORD:?Set TRPSTACK_MONGO_ROOT_PASSWORD in .env}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - mongosh --quiet --username "$${MONGO_INITDB_ROOT_USERNAME}" --password
+          "$${MONGO_INITDB_ROOT_PASSWORD}" --authenticationDatabase admin --eval
+          "db.adminCommand('ping').ok"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - mongo-data:/data/db
+volumes:
+  mongo-data: {}

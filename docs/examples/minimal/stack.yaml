@@ -1,0 +1,7 @@
+version: 1
+project: hello
+runtime: bun
+apps:
+  api:
+    kind: hono
+    port: 3000

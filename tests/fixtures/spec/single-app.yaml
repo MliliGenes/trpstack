@@ -1,0 +1,6 @@
+version: 1
+project: web
+apps:
+  web:
+    kind: next
+    port: 3000

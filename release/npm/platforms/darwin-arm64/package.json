@@ -1,0 +1,11 @@
+{
+  "name": "trpstack-platform-darwin-arm64",
+  "version": "0.1.0",
+  "description": "Native TrpStack CLI/TUI pair for macOS arm64",
+  "os": ["darwin"],
+  "cpu": ["arm64"],
+  "files": ["bin/"],
+  "bin": {
+    "trpstack-tui": "bin/trpstack-tui"
+  }
+}

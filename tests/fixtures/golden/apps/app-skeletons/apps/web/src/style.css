@@ -1,0 +1,37 @@
+:root {
+	font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+	color: #e6ebe8;
+	background: #101417;
+	font-synthesis: none;
+	text-rendering: optimizeLegibility;
+}
+
+body {
+	min-width: 320px;
+	min-height: 100vh;
+	margin: 0;
+}
+
+.app {
+	max-width: 48rem;
+	margin: 15vh auto;
+	padding: 2rem;
+}
+
+.eyebrow {
+	color: #65d6ad;
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.12em;
+}
+
+button {
+	margin-top: 1rem;
+	padding: 0.7rem 1rem;
+	border: 0;
+	border-radius: 0.5rem;
+	color: #101417;
+	background: #65d6ad;
+	font: inherit;
+	cursor: pointer;
+}

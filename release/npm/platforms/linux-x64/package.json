@@ -1,0 +1,11 @@
+{
+  "name": "trpstack-platform-linux-x64",
+  "version": "0.1.0",
+  "description": "Native TrpStack CLI/TUI pair for Linux x64 (GNU libc)",
+  "os": ["linux"],
+  "cpu": ["x64"],
+  "files": ["bin/"],
+  "bin": {
+    "trpstack-tui": "bin/trpstack-tui"
+  }
+}

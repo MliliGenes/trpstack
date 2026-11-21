@@ -1,0 +1,39 @@
+version: 1
+project: starters
+runtime: bun
+apps:
+  web:
+    kind: vite-react
+    runtime: bun
+    port: 5173
+  api-hono-node:
+    kind: hono
+    runtime: node
+    port: 3000
+    env:
+      DATABASE_URL: ${DATABASE_URL}
+  api-express-bun:
+    kind: express
+    runtime: bun
+    port: 3001
+  api-fastify-deno:
+    kind: fastify
+    runtime: deno
+    port: 3002
+  bare-node:
+    kind: bare
+    runtime: node
+    port: 3003
+  bare-bun:
+    kind: bare
+    runtime: bun
+    port: 3004
+  bare-deno:
+    kind: bare
+    runtime: deno
+    port: 3005
+databases:
+  db:
+    engine: postgres
+  mongo:
+    engine: mongodb

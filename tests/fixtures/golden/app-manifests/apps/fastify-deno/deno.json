@@ -1,0 +1,11 @@
+{
+	"imports": {
+		"fastify": "npm:fastify@5.12.8",
+		"fastify/": "npm:fastify@5.12.8/"
+	},
+	"tasks": {
+		"dev": "deno run --allow-net --watch src/server.js",
+		"build": "deno check src/server.js",
+		"start": "deno run --allow-net src/server.js"
+	}
+}

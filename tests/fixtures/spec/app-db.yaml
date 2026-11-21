@@ -1,0 +1,13 @@
+version: 1
+project: service
+runtime: node
+apps:
+  api:
+    kind: nest
+    packages:
+      zod: "3.23.8"
+    depends_on: [db]
+databases:
+  db:
+    engine: mongodb
+    version: "8"

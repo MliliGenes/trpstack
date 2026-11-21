@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "TrpStack Terminal UI",
+  "version": 1,
+  "renderer": "ratatui",
+  "input": "crossterm",
+  "principles": [
+    "Keyboard first",
+    "One YAML source of truth",
+    "Preview before writing",
+    "Errors at the field that caused them"
+  ],
+  "color": {
+    "mode": "dark",
+    "tokens": {
+      "background": "#101417",
+      "surface": "#192025",
+      "surfaceFocused": "#253138",
+      "border": "#35434B",
+      "text": "#E6EBE8",
+      "muted": "#9CAAA8",
+      "accent": "#65D6AD",
+      "accentText": "#101417",
+      "success": "#7DD9AA",
+      "warning": "#F0C674",
+      "error": "#F28B82",
+      "info": "#8FC8F0"
+    },
+    "noColor": {
+      "background": "default",
+      "text": "default",
+      "focus": "reverse",
+      "error": "bold",
+      "warning": "underline",
+      "success": "bold"
+    },
+    "semantic": {
+      "create": "success",
+      "overwrite": "info",
+      "unchanged": "muted",
+      "conflict": "error",
+      "invalid": "error",
+      "dirty": "warning"
+    }
+  },
+  "typography": {
+    "font": "terminal monospace",
+    "title": { "weight": "bold" },
+    "section": { "weight": "bold" },
+    "body": { "weight": "normal" },
+    "hint": { "weight": "normal", "color": "muted" }
+  },
+  "layout": {
+    "minimumTerminal": { "columns": 80, "rows": 24 },
+    "smallTerminalMessage": "TrpStack needs at least 80 columns × 24 rows. Resize the terminal or use the CLI.",
+    "headerRows": 2,
+    "navigationRows": 2,
+    "footerRows": 2,
+    "bodyGapColumns": 1,
+    "horizontalPaddingColumns": 2,
+    "verticalPaddingRows": 1,
+    "panes": {
+      "listPercent": 36,
+      "detailPercent": 64,
+      "singlePaneBelowColumns": 96,
+      "focusedBorderStyle": "accent",
+      "unfocusedBorderStyle": "border"
+    },
+    "breakpoints": {
+      "compact": { "minColumns": 80, "maxColumns": 95, "panes": "one at a time" },
+      "wide": { "minColumns": 96, "panes": "list and detail" }
+    }
+  },
+  "navigation": {
+    "screens": [
+      { "id": "project", "label": "Project", "summary": "Project name and default runtime" },
+      { "id": "apps", "label": "Apps", "summary": "App kind, runtime, port, exact packages, dependencies" },
+      { "id": "databases", "label": "Databases", "summary": "Postgres and Redis configuration" },
+      { "id": "dependencies", "label": "Dependencies", "summary": "Dependencies and cycle diagnostics" },
+      { "id": "preview", "label": "Preview", "summary": "Planned files and bounded diffs" },
+      { "id": "generate", "label": "Generate", "summary": "Apply plan with explicit conflict confirmation" },
+      { "id": "doctor", "label": "Doctor", "summary": "Host tooling and port checks" }
+    ],
+    "initialScreen": "project",
+    "order": ["project", "apps", "databases", "dependencies", "preview", "generate", "doctor"]
+  },
+  "keys": {
+    "global": {
+      "?": "help",
+      "Tab": "focus next pane",
+      "Shift+Tab": "focus previous pane",
+      "Left": "previous screen tab",
+      "Right": "next screen tab",
+      "Ctrl+S": "validate and save",
+      "p": "preview",
+      "g": "open Generate for the saved spec; apply requires confirmation",
+      "q": "quit with unsaved confirmation",
+      "Esc": "close overlay or cancel edit"
+    },
+    "listOnly": {
+      "a": "add",
+      "e": "edit selected",
+      "d": "confirm delete selected",
+      "Up": "previous item",
+      "Down": "next item",
+      "Enter": "open selected"
+    },
+    "editing": {
+      "Enter": "commit current field to draft",
+      "Esc": "discard current field edit",
+      "Ctrl+Z": "undo draft edit",
+      "Ctrl+Y": "redo draft edit"
+    },
+    "captureRule": "Text fields capture printable keys; global single-letter shortcuts are disabled while editing. Ctrl+S and Esc remain available.",
+    "screenSpecific": {
+      "Preview": {
+        "Enter": "refresh the generated-file plan",
+        "r": "refresh the generated-file plan",
+        "Up/Down": "select a file and inspect its bounded diff"
+      },
+      "Generate": {
+        "Enter": "build a current plan and request apply confirmation",
+        "y": "confirm apply or explicitly force owned modified files",
+        "n/Esc": "cancel apply (default)",
+        "r": "refresh the plan"
+      },
+      "Doctor": {
+        "Enter": "refresh read-only tool, port and validation checks",
+        "r": "refresh read-only tool, port and validation checks"
+      }
+    }
+  },
+  "components": {
+    "header": ["product name", "project name", "spec path", "dirty indicator"],
+    "navigation": "ordered tabs with active tab highlighted",
+    "formField": ["label", "value", "inline help", "inline validation"],
+    "list": ["item name", "kind", "status marker"],
+    "previewTree": ["relative path", "create/overwrite/unchanged/conflict", "diff detail on selection"],
+    "statusLine": ["bridge status", "current error or success", "key hints"],
+    "dialog": "centered, titled, explicit choices, default is cancel"
+  },
+  "states": {
+    "clean": "No unsaved edits; generation enabled when valid",
+    "dirty": "Show unsaved badge; preview permitted; generation blocked until save",
+    "invalid": "Keep draft editable, show field diagnostic; saving blocked",
+    "loading": "Disable duplicate action and show progress",
+    "bridgeError": "Keep draft in memory; show retry or reopen option",
+    "externalChange": "Block save; show file changed outside TrpStack and offer reopen",
+    "ownedConflict": "Show filename and diff; offer explicit force confirmation",
+    "untrackedConflict": "Show filename; never offer overwrite",
+    "success": "Show created/updated/unchanged counts and next Make command"
+  },
+  "accessibility": {
+    "colorIsNeverSoleSignal": true,
+    "statusTextRequired": true,
+    "focusAlwaysVisible": true,
+    "helpAlwaysReachable": true,
+    "noColorEnvironmentHonored": true,
+    "screenReaderFriendlyAlternative": "trpstack CLI with text or --json output"
+  }
+}

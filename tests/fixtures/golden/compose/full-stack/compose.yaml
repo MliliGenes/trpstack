@@ -1,0 +1,76 @@
+name: shop
+services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      target: runtime
+    image: shop-web
+    init: true
+    restart: unless-stopped
+    ports:
+      - ${TRPSTACK_WEB_PORT:-5173}:5173
+    environment:
+      NODE_ENV: production
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - process.exit(0)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: runtime
+    image: shop-api
+    init: true
+    restart: unless-stopped
+    ports:
+      - ${TRPSTACK_API_PORT:-3000}:3000
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - process.exit(0)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${TRPSTACK_DB_USER:?Set TRPSTACK_DB_USER in .env}
+      POSTGRES_PASSWORD: ${TRPSTACK_DB_PASSWORD:?Set TRPSTACK_DB_PASSWORD in .env}
+      POSTGRES_DB: ${TRPSTACK_DB_DATABASE:?Set TRPSTACK_DB_DATABASE in .env}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - db-data:/var/lib/postgresql/data
+  cache:
+    image: redis:7-alpine
+    healthcheck:
+      test:
+        - CMD
+        - redis-cli
+        - ping
+      interval: 5s
+      timeout: 3s
+      retries: 5
+volumes:
+  db-data: {}

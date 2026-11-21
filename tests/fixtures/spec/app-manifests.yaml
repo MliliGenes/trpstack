@@ -1,0 +1,64 @@
+version: 1
+project: app-manifests
+runtime: node
+apps:
+  vite-node:
+    kind: vite-react
+    runtime: node
+    packages:
+      react: "19.2.0"
+      react-dom: "19.2.0"
+      zod: "3.23.8"
+  vite-bun:
+    kind: vite-react
+    runtime: bun
+  next-node:
+    kind: next
+    runtime: node
+  next-bun:
+    kind: next
+    runtime: bun
+  hono-node:
+    kind: hono
+    runtime: node
+  hono-bun:
+    kind: hono
+    runtime: bun
+  hono-deno:
+    kind: hono
+    runtime: deno
+  express-node:
+    kind: express
+    runtime: node
+  express-bun:
+    kind: express
+    runtime: bun
+  express-deno:
+    kind: express
+    runtime: deno
+    packages:
+      zod: "3.23.8"
+  fastify-node:
+    kind: fastify
+    runtime: node
+  fastify-bun:
+    kind: fastify
+    runtime: bun
+  fastify-deno:
+    kind: fastify
+    runtime: deno
+  nest-node:
+    kind: nest
+    runtime: node
+  nest-bun:
+    kind: nest
+    runtime: bun
+  bare-node:
+    kind: bare
+    runtime: node
+  bare-bun:
+    kind: bare
+    runtime: bun
+  bare-deno:
+    kind: bare
+    runtime: deno

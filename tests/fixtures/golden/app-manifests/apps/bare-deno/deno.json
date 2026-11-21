@@ -1,0 +1,7 @@
+{
+	"tasks": {
+		"dev": "deno run --allow-net --watch server.js",
+		"build": "deno check server.js",
+		"start": "deno run --allow-net server.js"
+	}
+}

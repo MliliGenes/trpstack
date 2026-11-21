@@ -1,0 +1,19 @@
+{
+  "name": "trpstack",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.2.22",
+  "scripts": {
+    "build": "bun build --compile ./src/cli/index.ts --outfile ./dist/trpstack",
+    "lint": "biome check src tests",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test tests"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.2.2",
+    "@types/bun": "1.2.22",
+    "typescript": "5.9.2",
+    "yaml": "2.8.1"
+  }
+}

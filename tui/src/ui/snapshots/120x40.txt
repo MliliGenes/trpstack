@@ -1,0 +1,13 @@
+TrpStack  ·  Project: new-project  ✓ saved
+Spec: stack.yaml
+Project │ Apps │ Databases │ Dependencies │ Preview │ Generate │ Doctor
+Project name and default runtime
+┌ Sections ──────────────────────────────┐ ┌ Project ──────────────────────────────────────────────────────────────┐
+│• Project identity                      │ │Project name and default runtime                                       │
+│• Default runtime                       │ │                                                                       │
+│• Spec file                             │ │This workspace is edited through stack.yaml.                           │
+│                                        │ │The TypeScript bridge validates and saves changes.                     │
+│                                        │ │Use ← / → to switch screens; ? opens help.                             │
+└────────────────────────────────────────┘ └───────────────────────────────────────────────────────────────────────┘
+● Ready · bridge not connected
+? Help   ←/→ Screens   Tab Pane  Ctrl+S Save  p Preview  g Generate  q Quit

@@ -1,0 +1,25 @@
+services:
+  web:
+    build:
+      target: build
+    command:
+      - bun
+      - run
+      - dev
+    volumes:
+      - ./apps/web:/app
+      - /app/node_modules
+    environment:
+      NODE_ENV: development
+  api:
+    build:
+      target: build
+    command:
+      - npm
+      - run
+      - dev
+    volumes:
+      - ./apps/api:/app
+      - /app/node_modules
+    environment:
+      NODE_ENV: development

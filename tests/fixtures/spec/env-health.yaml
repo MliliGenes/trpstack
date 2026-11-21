@@ -1,0 +1,11 @@
+version: 1
+project: health
+apps:
+  api:
+    kind: hono
+    depends_on: [db]
+    env:
+      DATABASE_URL: ${DATABASE_URL}
+databases:
+  db:
+    engine: postgres

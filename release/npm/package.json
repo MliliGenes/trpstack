@@ -1,0 +1,20 @@
+{
+  "name": "trpstack",
+  "version": "0.1.0",
+  "description": "YAML-driven Docker Compose project generator",
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "trpstack": "bin/trpstack.js"
+  },
+  "files": [
+    "bin/trpstack.js"
+  ],
+  "optionalDependencies": {
+    "trpstack-platform-linux-x64": "0.1.0",
+    "trpstack-platform-linux-arm64": "0.1.0",
+    "trpstack-platform-darwin-x64": "0.1.0",
+    "trpstack-platform-darwin-arm64": "0.1.0"
+  }
+}

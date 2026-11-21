@@ -1,0 +1,65 @@
+name: Release packages
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build-pairs:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x64
+            runner: ubuntu-24.04
+          - target: linux-arm64
+            runner: ubuntu-24.04-arm
+          - target: darwin-x64
+            runner: macos-15-intel
+          - target: darwin-arm64
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.2.22
+      - name: Install Rust release toolchain
+        run: |
+          rustup toolchain install 1.91.1 --profile minimal
+          rustup override set 1.91.1
+      - name: Build matched native pair
+        run: release/build-pair.sh "${{ matrix.target }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trpstack-platform-${{ matrix.target }}
+          path: release/dist/trpstack-platform-${{ matrix.target }}
+          if-no-files-found: error
+          retention-days: 14
+
+  npm-tarballs:
+    needs: build-pairs
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: trpstack-platform-*
+          path: release/dist
+      - name: Pack launcher and all native pairs
+        run: release/pack.sh
+      - name: Test fresh install and launch
+        run: release/smoke-test.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trpstack-npm-tarballs
+          path: release/dist/*.tgz
+          if-no-files-found: error
+          retention-days: 30

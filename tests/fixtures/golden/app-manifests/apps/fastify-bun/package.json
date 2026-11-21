@@ -1,0 +1,13 @@
+{
+	"name": "fastify-bun",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "bun --watch src/server.js",
+		"start": "bun src/server.js"
+	},
+	"dependencies": {
+		"fastify": "5.12.8"
+	}
+}
