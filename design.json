@@ -91,6 +91,7 @@
       "Shift+Tab": "focus previous pane",
       "Left": "previous screen tab",
       "Right": "next screen tab",
+      "Shift+S": "validate and save when text input is not capturing keys",
       "Ctrl+S": "validate and save",
       "p": "preview",
       "g": "open Generate for the saved spec; apply requires confirmation",
@@ -111,7 +112,7 @@
       "Ctrl+Z": "undo draft edit",
       "Ctrl+Y": "redo draft edit"
     },
-    "captureRule": "Text fields capture printable keys; global single-letter shortcuts are disabled while editing. Ctrl+S and Esc remain available.",
+    "captureRule": "Text fields capture printable keys; Shift+S saves only when a text field is not capturing input. Ctrl+S submits an open form or saves otherwise; Esc remains available.",
     "screenSpecific": {
       "Preview": {
         "Enter": "refresh the generated-file plan",

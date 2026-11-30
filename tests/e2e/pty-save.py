@@ -48,7 +48,7 @@ def send(data):
 
 try:
     drain(0.5)
-    for key in [b"e", b"\r", b"\x15", b"pty-saved", b"\r", b"\x13", b"\x13"]:
+    for key in [b"e", b"\r", b"\x15", b"pty-saved", b"\r", b"\x13", b"S"]:
         send(key)
     drain(0.5)
     send(b"q")

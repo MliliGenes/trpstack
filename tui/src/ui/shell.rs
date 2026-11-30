@@ -144,6 +144,12 @@ impl UiState {
         if self.overlay.is_some() {
             return self.handle_key(key);
         }
+        if is_shift_save_key(&key) && !self.controller.blocks_global_save_shortcut() {
+            if self.controller.save(bridge) {
+                self.editor.reduce(Action::SaveSucceeded);
+            }
+            return false;
+        }
         if self
             .controller
             .handle_key(self.screen, self.editor.focus(), key, bridge)
@@ -201,6 +207,17 @@ impl UiState {
             (KeyCode::Left, _) => self.move_screen(-1),
             (KeyCode::Right, _) => self.move_screen(1),
             (KeyCode::Char('s'), modifiers) if modifiers.contains(KeyModifiers::CONTROL) => {
+                self.status = "Save is available from the editor screens".to_owned();
+            }
+            (KeyCode::Char('S'), modifiers)
+                if !modifiers.intersects(KeyModifiers::CONTROL | KeyModifiers::ALT) =>
+            {
+                self.status = "Save is available from the editor screens".to_owned();
+            }
+            (KeyCode::Char('s'), modifiers)
+                if modifiers.contains(KeyModifiers::SHIFT)
+                    && !modifiers.intersects(KeyModifiers::CONTROL | KeyModifiers::ALT) =>
+            {
                 self.status = "Save is available from the editor screens".to_owned();
             }
             (KeyCode::Char('p'), modifiers) if modifiers.is_empty() => {
@@ -277,6 +294,15 @@ impl UiState {
             self.controller.set_status(self.status.clone());
         }
     }
+}
+
+fn is_shift_save_key(key: &KeyEvent) -> bool {
+    key.kind == crossterm::event::KeyEventKind::Press
+        && (key.code == KeyCode::Char('S')
+            || (key.code == KeyCode::Char('s') && key.modifiers.contains(KeyModifiers::SHIFT)))
+        && !key
+            .modifiers
+            .intersects(KeyModifiers::CONTROL | KeyModifiers::ALT)
 }
 
 pub fn render(frame: &mut Frame<'_>, state: &UiState, theme: &Theme) {
@@ -504,7 +530,7 @@ fn render_footer(frame: &mut Frame<'_>, area: Rect, state: &UiState, theme: &The
             Span::raw(" Tabs · "),
             Span::styled("Tab", theme.title()),
             Span::raw(" Focus · "),
-            Span::styled("^S", theme.title()),
+            Span::styled("S/^S", theme.title()),
             Span::raw(" Save · "),
             Span::styled("a/e/d", theme.title()),
             Span::raw(" Edit · "),
@@ -521,7 +547,7 @@ fn render_footer(frame: &mut Frame<'_>, area: Rect, state: &UiState, theme: &The
             Span::styled(" Screens   ", theme.muted()),
             Span::styled("Tab", theme.title()),
             Span::styled(" Pane  ", theme.muted()),
-            Span::styled("Ctrl+S", theme.title()),
+            Span::styled("Shift+S", theme.title()),
             Span::styled(" Save  ", theme.muted()),
             Span::styled("p", theme.title()),
             Span::styled(" Preview  ", theme.muted()),
@@ -562,7 +588,7 @@ fn render_help(frame: &mut Frame<'_>, area: Rect, theme: &Theme) {
         Line::from(Span::styled("Keyboard navigation", theme.title())),
         Line::from("← / →   Previous or next screen tab"),
         Line::from("Tab / Shift+Tab   Move pane focus (compact view switches pane)"),
-        Line::from("Ctrl+S  Validate and save the current draft"),
+        Line::from("Shift+S / Ctrl+S  Validate and save the current draft"),
         Line::from("p       Open Preview"),
         Line::from("g       Open Generate; Enter asks before writing, y confirms"),
         Line::from("Preview: Enter/r refreshes · Generate: r refreshes plan"),

@@ -1,12 +1,61 @@
 use super::shell::UiState;
 use super::theme::{Theme, Tone};
 use super::{render_shell, Screen};
+use crate::screens::BridgeApi;
 use crate::state::{Action, Focus, Transition};
+use crate::transport::{BridgeClientError, EditOperation};
 use crossterm::event::{KeyCode, KeyEvent, KeyEventKind, KeyModifiers};
 use ratatui::backend::TestBackend;
 use ratatui::layout::Rect;
 use ratatui::style::Modifier;
 use ratatui::Terminal;
+use serde_json::{json, Value};
+
+#[derive(Default)]
+struct SaveTrackingBridge {
+    saves: usize,
+}
+
+impl BridgeApi for SaveTrackingBridge {
+    fn open(&mut self, path: &str) -> Result<Value, BridgeClientError> {
+        Ok(json!({
+            "path": path,
+            "spec": {
+                "version": 1,
+                "project": "demo",
+                "runtime": "bun",
+                "apps": {}
+            },
+            "validation": [],
+            "dirty": false
+        }))
+    }
+
+    fn edit(&mut self, _operation: EditOperation) -> Result<Value, BridgeClientError> {
+        unreachable!("shortcut coverage does not edit the spec")
+    }
+
+    fn validate(&mut self) -> Result<Value, BridgeClientError> {
+        Ok(json!({ "validation": [], "dirty": false }))
+    }
+
+    fn save(&mut self) -> Result<Value, BridgeClientError> {
+        self.saves += 1;
+        Ok(json!({ "saved": true, "dirty": false }))
+    }
+
+    fn preview(&mut self, _force: bool) -> Result<Value, BridgeClientError> {
+        unreachable!("shortcut coverage does not preview")
+    }
+
+    fn apply(&mut self, _force: bool) -> Result<Value, BridgeClientError> {
+        unreachable!("shortcut coverage does not apply")
+    }
+
+    fn doctor(&mut self) -> Result<Value, BridgeClientError> {
+        unreachable!("shortcut coverage does not run doctor")
+    }
+}
 
 fn rendered_frame(terminal: &Terminal<TestBackend>) -> String {
     let buffer = terminal.backend().buffer();
@@ -172,6 +221,7 @@ fn screen_keys_wrap_and_help_is_reachable_and_dismissible() {
     let help = rendered_frame(&draw_at(80, 24, &state, &theme));
     assert!(help.contains("Keyboard navigation"));
     assert!(help.contains("Tab / Shift+Tab"));
+    assert!(help.contains("Shift+S / Ctrl+S"));
     assert!(!state.handle_key(key(KeyCode::Esc, KeyModifiers::NONE)));
     assert!(!rendered_frame(&draw_at(80, 24, &state, &theme)).contains("Keyboard navigation"));
 }
@@ -193,6 +243,51 @@ fn global_keys_move_focus_and_select_preview_generate_and_save_status() {
     let theme = Theme::resolve(true, Some("xterm-256color"));
     assert!(rendered_frame(&draw_at(80, 24, &state, &theme)).contains("Save is available"));
     assert!(state.handle_key(key(KeyCode::Char('q'), KeyModifiers::NONE)));
+}
+
+#[test]
+fn shift_s_and_ctrl_s_save_without_a_capturing_text_field() {
+    let mut state = UiState::default();
+    let mut bridge = SaveTrackingBridge::default();
+    assert!(state.open(&mut bridge, "stack.yaml"));
+
+    assert!(!state.handle_key_with_bridge(
+        key(KeyCode::Char('S'), KeyModifiers::NONE),
+        &mut bridge
+    ));
+    assert_eq!(bridge.saves, 1, "uppercase S is Shift+S in a terminal event");
+
+    assert!(!state.handle_key_with_bridge(
+        key(KeyCode::Char('s'), KeyModifiers::SHIFT),
+        &mut bridge
+    ));
+    assert_eq!(bridge.saves, 2, "explicit Shift modifier is also accepted");
+
+    assert!(!state.handle_key_with_bridge(
+        key(KeyCode::Char('s'), KeyModifiers::CONTROL),
+        &mut bridge
+    ));
+    assert_eq!(bridge.saves, 3, "Ctrl+S remains supported");
+}
+
+#[test]
+fn shifted_s_is_typed_instead_of_saving_while_a_field_captures_input() {
+    let mut state = UiState::default();
+    let mut bridge = SaveTrackingBridge::default();
+    assert!(state.open(&mut bridge, "stack.yaml"));
+    assert!(!state.handle_key_with_bridge(
+        key(KeyCode::Char('e'), KeyModifiers::NONE),
+        &mut bridge
+    ));
+    assert!(!state.handle_key_with_bridge(key(KeyCode::Enter, KeyModifiers::NONE), &mut bridge));
+
+    assert!(!state.handle_key_with_bridge(
+        key(KeyCode::Char('S'), KeyModifiers::NONE),
+        &mut bridge
+    ));
+    assert_eq!(bridge.saves, 0, "text capture must take precedence over save");
+    let theme = Theme::resolve(true, Some("xterm-256color"));
+    assert!(rendered_frame(&draw_at(120, 40, &state, &theme)).contains("demoS"));
 }
 
 #[test]

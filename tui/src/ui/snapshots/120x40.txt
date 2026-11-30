@@ -10,4 +10,4 @@ Project name and default runtime
 │                                        │ │Use ← / → to switch screens; ? opens help.                             │
 └────────────────────────────────────────┘ └───────────────────────────────────────────────────────────────────────┘
 ● Ready · bridge not connected
-? Help   ←/→ Screens   Tab Pane  Ctrl+S Save  p Preview  g Generate  q Quit
+? Help   ←/→ Screens   Tab Pane  Shift+S Save  p Preview  g Generate  q Quit

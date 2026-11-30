@@ -228,6 +228,15 @@ impl ScreenController {
         self.dirty
     }
 
+    pub fn blocks_global_save_shortcut(&self) -> bool {
+        self.form
+            .as_ref()
+            .is_some_and(|form| form.capture.is_some())
+            || self.delete_confirmation.is_some()
+            || self.reopen_confirmation
+            || self.apply_confirmation.is_some()
+    }
+
     pub fn status(&self) -> &str {
         &self.status
     }
