@@ -73,6 +73,7 @@ test("README quickstart commands generate a valid project", async () => {
 test("documentation links and YAML example artifacts resolve and validate", async () => {
 	const markdownFiles = [
 		"README.md",
+		"docs/IDEA_AND_IMPLEMENTATION.md",
 		"docs/RELEASE_NOTES.md",
 		"docs/tui-walkthrough.md",
 	];
