@@ -4,6 +4,7 @@ runtime: node
 apps:
   api:
     kind: nest
+    port: 3000
     packages:
       zod: "3.23.8"
     depends_on: [db]

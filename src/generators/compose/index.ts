@@ -57,7 +57,7 @@ function appService(ir: StackIR, app: AppIR): ComposeService {
 	}
 	if (Object.keys(environment).length > 0) service.environment = environment;
 	service.healthcheck = {
-		test: app.healthcheck.command,
+		test: appHealthcheck(app),
 		interval: `${app.healthcheck.intervalSeconds}s`,
 		timeout: `${app.healthcheck.timeoutSeconds}s`,
 		retries: app.healthcheck.retries,
@@ -166,6 +166,26 @@ function developmentCommand(runtime: AppIR["runtime"]): string[] {
 			return ["bun", "run", "dev"];
 		case "deno":
 			return ["task", "dev"];
+	}
+}
+
+function appHealthcheck(app: AppIR): string[] {
+	const defaultCommand = ["CMD", "node", "-e", "process.exit(0)"];
+	if (
+		app.healthcheck.command.length !== defaultCommand.length ||
+		app.healthcheck.command.some(
+			(part, index) => part !== defaultCommand[index],
+		)
+	) {
+		return app.healthcheck.command;
+	}
+	switch (app.runtime) {
+		case "node":
+			return defaultCommand;
+		case "bun":
+			return ["CMD", "bun", "-e", "process.exit(0)"];
+		case "deno":
+			return ["CMD", "deno", "eval", "Deno.exit(0)"];
 	}
 }
 

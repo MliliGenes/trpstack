@@ -21,5 +21,5 @@ check-rust: build-tui
 	cargo clippy --workspace --all-targets --locked -- -D warnings
 	cargo test --workspace --locked
 
-e2e:
+e2e: build
 	bun test tests/e2e

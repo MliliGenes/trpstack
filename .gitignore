@@ -2,3 +2,4 @@
 /node_modules/
 /target/
 /release/dist/
+/test-results/e2e-report.json

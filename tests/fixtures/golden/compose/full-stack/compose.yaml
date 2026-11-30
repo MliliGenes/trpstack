@@ -15,7 +15,7 @@ services:
     healthcheck:
       test:
         - CMD
-        - node
+        - bun
         - -e
         - process.exit(0)
       interval: 30s

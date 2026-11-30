@@ -1,5 +1,12 @@
 import { afterEach, expect, test } from "bun:test";
-import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
+import {
+	mkdtemp,
+	readFile,
+	rm,
+	stat,
+	symlink,
+	writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -154,6 +161,87 @@ test("rejects generated paths that escape the project", async () => {
 			generatorVersion,
 		}),
 	).rejects.toThrow("Generated path escapes the project");
+});
+
+test("blocks symlink escapes and generated path collisions", async () => {
+	const projectDir = await createProject();
+	const outsideDir = await createProject();
+	await symlink(outsideDir, join(projectDir, "escape"), "dir");
+	await writeFile(join(outsideDir, "sentinel.txt"), "keep this file\n");
+	await symlink(
+		join(outsideDir, "sentinel.txt"),
+		join(projectDir, "linked.txt"),
+	);
+
+	await expect(
+		createPlan(
+			projectDir,
+			[{ path: "escape/outside.txt", content: "unsafe\n" }],
+			{ generatorVersion },
+		),
+	).rejects.toThrow("symbolic link");
+	await expect(
+		createPlan(projectDir, [{ path: "linked.txt", content: "overwrite\n" }], {
+			generatorVersion,
+		}),
+	).rejects.toThrow("symbolic link");
+	await expect(
+		createPlan(
+			projectDir,
+			[{ path: join(projectDir, "absolute.txt"), content: "absolute\n" }],
+			{ generatorVersion },
+		),
+	).rejects.toThrow("Invalid generated path");
+	await expect(
+		createPlan(
+			projectDir,
+			[
+				{ path: "nested", content: "file\n" },
+				{ path: "nested/child.txt", content: "child\n" },
+			],
+			{ generatorVersion },
+		),
+	).rejects.toThrow("Generated path collision");
+	await expect(
+		createPlan(
+			projectDir,
+			[{ path: ".trpstack/manifest.json", content: "forged\n" }],
+			{ generatorVersion },
+		),
+	).rejects.toThrow("reserved manifest");
+	await expect(
+		createPlan(
+			projectDir,
+			[{ path: "nested/../alias.txt", content: "alias\n" }],
+			{ generatorVersion },
+		),
+	).rejects.toThrow("Invalid generated path");
+	await expect(
+		readFile(join(outsideDir, "outside.txt"), "utf8"),
+	).rejects.toThrow();
+	expect(await readFile(join(outsideDir, "sentinel.txt"), "utf8")).toBe(
+		"keep this file\n",
+	);
+});
+
+test("rechecks symlinked parents immediately before applying a plan", async () => {
+	const projectDir = await createProject();
+	const outsideDir = await createProject();
+	const generated: GeneratedFile[] = [
+		{ path: "output.txt", content: "safe\n" },
+	];
+	const plan = await createPlan(projectDir, generated, { generatorVersion });
+	await symlink(outsideDir, join(projectDir, ".trpstack"), "dir");
+
+	await expect(applyGeneratedFiles(plan, generated)).rejects.toThrow(
+		"symbolic link",
+	);
+	await expect(
+		readFile(join(outsideDir, "manifest.json"), "utf8"),
+	).rejects.toThrow();
+	await expect(
+		readFile(join(projectDir, "output.txt"), "utf8"),
+	).rejects.toThrow();
 });
 
 async function createProject(): Promise<string> {

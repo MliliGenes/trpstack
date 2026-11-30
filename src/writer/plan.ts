@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { readFile, stat } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import {
+	assertOutputPathSafe,
 	type Manifest,
 	manifestPath,
 	readManifest,
@@ -37,8 +38,27 @@ export async function createPlan(
 	const unique = new Map<string, string>();
 	for (const file of generated) {
 		safeOutputPath(projectDir, file.path);
+		if (
+			file.path === manifestPath ||
+			file.path.startsWith(`${manifestPath}/`) ||
+			manifestPath.startsWith(`${file.path}/`)
+		) {
+			throw new Error(
+				`Generated path collides with reserved manifest: ${file.path}`,
+			);
+		}
 		if (unique.has(file.path))
 			throw new Error(`Generated path collision: ${file.path}`);
+		for (const existing of unique.keys()) {
+			if (
+				file.path.startsWith(`${existing}/`) ||
+				existing.startsWith(`${file.path}/`)
+			) {
+				throw new Error(
+					`Generated path collision: ${existing} and ${file.path}`,
+				);
+			}
+		}
 		unique.set(file.path, file.content);
 	}
 	const nextHashes: Record<string, string> = {};
@@ -47,12 +67,11 @@ export async function createPlan(
 	for (const [path, content] of [...unique].sort(([left], [right]) =>
 		left.localeCompare(right),
 	)) {
-		const outputPath = safeOutputPath(projectDir, path);
+		const outputPath = await assertOutputPathSafe(projectDir, path);
 		const contentHash = sha256(content);
 		nextHashes[path] = contentHash;
 		let current: string | undefined;
 		try {
-			await stat(outputPath);
 			current = await readFile(outputPath, "utf8");
 		} catch (error) {
 			if (!isMissing(error)) throw error;
@@ -131,7 +150,6 @@ export async function applyGeneratedFiles(
 			unchanged += 1;
 			continue;
 		}
-		const absolute = safeOutputPath(plan.projectDir, file.path);
 		const content =
 			file.path === manifestPath
 				? serializeManifest(plan.manifest)
@@ -143,7 +161,7 @@ export async function applyGeneratedFiles(
 		await verifyBeforeWrite(plan, file);
 		if (file.status === "create") created += 1;
 		else updated += 1;
-		await atomicWrite(absolute, content);
+		await atomicWrite(plan.projectDir, file.path, content);
 	}
 	return { created, updated, unchanged };
 }
@@ -152,7 +170,7 @@ async function planManifest(
 	projectDir: string,
 	content: string,
 ): Promise<{ files: PlannedFile[]; previousHash: string | undefined }> {
-	const path = safeOutputPath(projectDir, manifestPath);
+	const path = await assertOutputPathSafe(projectDir, manifestPath);
 	try {
 		const current = await readFile(path, "utf8");
 		if (current === content)
@@ -195,7 +213,7 @@ async function planManifest(
 }
 
 async function verifyBeforeWrite(plan: WritePlan, file: PlannedFile) {
-	const absolute = safeOutputPath(plan.projectDir, file.path);
+	const absolute = await assertOutputPathSafe(plan.projectDir, file.path);
 	let exists = true;
 	let current = "";
 	try {
@@ -225,16 +243,23 @@ async function verifyBeforeWrite(plan: WritePlan, file: PlannedFile) {
 	}
 }
 
-async function atomicWrite(path: string, content: string) {
+async function atomicWrite(
+	projectDir: string,
+	relativePath: string,
+	content: string,
+) {
 	const { mkdir, rename, writeFile, unlink } = await import("node:fs/promises");
 	const { dirname, basename, join } = await import("node:path");
+	let path = await assertOutputPathSafe(projectDir, relativePath);
 	await mkdir(dirname(path), { recursive: true });
+	path = await assertOutputPathSafe(projectDir, relativePath);
 	const temporary = join(
 		dirname(path),
 		`.${basename(path)}.${randomUUID()}.tmp`,
 	);
 	try {
 		await writeFile(temporary, content, { encoding: "utf8", flag: "wx" });
+		path = await assertOutputPathSafe(projectDir, relativePath);
 		await rename(temporary, path);
 	} catch (error) {
 		await unlink(temporary).catch(() => {});

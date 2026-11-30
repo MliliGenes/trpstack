@@ -24,3 +24,46 @@ for (const fixture of ["full-stack", "mongodb"]) {
 		}
 	});
 }
+
+for (const [runtime, expected] of [
+	["node", ["CMD", "node", "-e", "process.exit(0)"]],
+	["bun", ["CMD", "bun", "-e", "process.exit(0)"]],
+	["deno", ["CMD", "deno", "eval", "Deno.exit(0)"]],
+] as const) {
+	test(`uses the ${runtime} executable for its default Compose healthcheck`, () => {
+		const ir = resolveSpec({
+			version: 1,
+			project: "healthcheck",
+			runtime,
+			apps: { api: { kind: "hono", port: 3000 } },
+		});
+		const compose = generateCompose(ir).find(
+			({ path }) => path === "compose.yaml",
+		);
+		expect(compose).toBeDefined();
+		expect(parse(compose?.content ?? "").services.api.healthcheck.test).toEqual(
+			expected,
+		);
+	});
+}
+
+test("preserves an explicitly supplied app healthcheck", () => {
+	const ir = resolveSpec({
+		version: 1,
+		project: "custom-healthcheck",
+		runtime: "bun",
+		apps: { api: { kind: "hono", port: 3000 } },
+	});
+	const app = ir.apps[0];
+	if (!app) throw new Error("expected resolved app");
+	app.healthcheck.command = ["CMD", "custom-check", "--ready"];
+	const compose = generateCompose(ir).find(
+		({ path }) => path === "compose.yaml",
+	);
+	expect(compose).toBeDefined();
+	expect(parse(compose?.content ?? "").services.api.healthcheck.test).toEqual([
+		"CMD",
+		"custom-check",
+		"--ready",
+	]);
+});
